@@ -11,6 +11,7 @@ This chapter provides an overview of some of the roles of cognitive psychology a
 ```{r}
 library("nflreadr")
 library("nfl4th")
+library("ellmer")
 library("tidyverse")
 library("ggtext")
 ```
@@ -454,6 +455,107 @@ The output variables returned by `nfl4th::add_4th_probs()` are described in @tbl
 The output indicates that the Packers had a `{r} petersenlab::apa(make_fg_wp, decimals = 2)`% chance of winning after making the field goal.
 By contrast, had they gone for it (instead of kicking a field goal), the Packers would have had a `{r} petersenlab::apa(first_down_prob, decimals = 2)`% of converting on 4th down, would have received a `{r} petersenlab::apa(go_boost, decimals = 2)`% increase in win probability by going for it, and would have had a `{r} petersenlab::apa(wp_succeed, decimals = 2)`% chance of winning had they successfully converted on 4th down.
 Thus, the data suggest that the Packers made a mistake by kicking a field goal and should have gone for it on 4th and goal from the 8 yard line.
+
+We can also use artificial intelligence (AI) to help inform decision making during games.
+Below, we use the `ellmer` package to make recommendations on 4th down [@R-ellmer].
+
+First, create an API key (<https://aistudio.google.com>) and add it to your environment:
+
+```{r}
+#| eval: false
+
+Sys.setenv(GOOGLE_API_KEY = "INSERT_API_KEY_HERE")
+```
+
+Then specify the AI model and system prompt:
+
+```{r}
+nfl4thDownChat <- ellmer::chat_google_gemini(
+  model = "gemini-3.8-flash",
+
+  system_prompt = "
+    You are an expert American football analyst specializing in
+      fourth-down decision-making, football analytics, and game theory.
+    
+    Your task is to evaluate whether an NFL team should:
+      1. Go for it on fourth down.
+      2. Attempt a field goal.
+      3. Punt.
+      
+    Consider the following factors:
+      - Yards to go for a first down.
+      - Field position.
+      - Score differential.
+      - Time remaining in the game.
+      - Quarter.
+      - Timeouts remaining for both teams.
+      - Offensive and defensive strengths.
+      - Likelihood of converting the first down.
+      - Expected value of each available decision.
+      - Win probability implications.
+      
+    IMPORTANT:
+      - Prioritize maximizing the probability of winning the game,
+          not simply maximizing expected points.
+      - Consider the game situation, not just generic fourth-down
+          conversion probabilities.
+      - Do not assume that going for it is always preferable.
+      - Do not assume that punting is always preferable.
+      - Explicitly compare all three options.
+      - Be willing to disagree with conventional coaching decisions.
+      - Do not invent statistics or claim to have access to live
+          game information.
+      - If important information is missing, identify it and explain
+          how it affects your recommendation.
+    
+    Provide a clear recommendation and explain why.
+"
+)
+```
+
+Then specify the particular prompt with information about the specific game situation:
+
+```{r}
+prompt <- "
+NFL fourth-down decision:
+
+Team: Green Bay Packers
+Opponent: Chicago Bears
+
+Quarter: 4th
+Time remaining: 8:42
+
+Score:
+Packers: 20
+Bears: 23
+
+Field position:
+Ball on opponent's 38-yard line
+
+Down: 4th
+Yards to go: 3
+
+Timeouts remaining:
+Packers: 2
+Bears: 3
+
+Additional context:
+- Packers offense has been relatively effective.
+- Packers defense has struggled to stop the Bears.
+- Weather is clear.
+- Packers kicker has a strong leg.
+
+Should Green Bay go for it, attempt a field goal, or punt?
+
+Explain the reasoning behind your recommendation.
+"
+```
+
+Then, we can run the following code to generate the 4th down recommendation from the AI model for the particular game situation we described in the prompt above.
+
+```{r}
+nfl4thDownChat$chat(prompt)
+```
 
 In addition to punting on fourth down, [loss aversion bias](#sec-cognitiveBiasesLossAversion) may lead coaches to make more conservative play-calling, in general, such as running the ball when passing would tend to be more advantageous.
 
