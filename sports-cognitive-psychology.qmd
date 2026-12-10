@@ -10,6 +10,7 @@ This chapter provides an overview of some of the roles of cognitive psychology a
 
 ```{r}
 library("nflreadr")
+library("nfl4th")
 library("tidyverse")
 library("ggtext")
 ```
@@ -223,7 +224,7 @@ We use the `ggtext` package [@R-ggtext] to annotate text:
 #| fig-alt: "Go-For-It Percentage on Fourth Downs in 2021 Versus 2017 as a Function of the Change in Win Probability for Going for it. To remove desperation fourth down attempts, the figure focuses on just plays in which the estimated win probability for the offensive team (given the current situation at the start of the given play and incorporating the pre-game Vegas line) was greater than 20%."
 
 # labels on the plot
-text_df <- tibble(
+text_df <- tibble::tibble(
   label = c(
     "NFL coaches<br>in <span style='color:#00BFC4'>**2021**</span>",
     "NFL coaches<br>in <span style='color:#F8766D'>**2017**</span>"
@@ -388,6 +389,71 @@ Here is a fourth down calculator: <https://rbsdm.com/stats/fourth_calculator/>.
 
 Analysis of When to Go for it on Fourth Down Versus What Coaches Actually Do on 4th Down (From 2014). Retrieved from <https://www.nytimes.com/2014/09/05/upshot/4th-down-when-to-go-for-it-and-why.html> (archived at <https://perma.cc/KA9Y-BRUD>).
 :::
+
+We can use the `nfl4th::add_4th_probs()` function from the `nfl4th` package [@R-nfl4th] to make recommendations regarding whether to go for it on 4th down in a given situation.
+In the 2020 NFC Championship game between the Green Bay Packers and the Tampa Bay Buccaneers, the Packers elected to kick a field goal on 4th and goal from the Buccaneers' 8 yard line when down 8 points with 2:09 left to play in the 4th quarter.
+Let's see if they should have gone for it instead.
+
+```{r}
+play <-
+  tibble::tibble(
+    # things to help find the right game (use "reg" or "post")
+    home_team = "GB",
+    away_team = "TB",
+    posteam = "GB", # team with possession of the ball
+    type = "post",  # postseason
+    season = 2020,  # teams from a specific game have to be used because the model depends on factors such as point spread, team totals, and indoor/outdoor and the program automatically looks these up so that users don't have to provide them
+
+    # information about the situation
+    qtr = 4,
+    quarter_seconds_remaining = 129, # 2:09 left
+    ydstogo = 8,
+    yardline_100 = 8,                # Bucs' 8-yard line
+    score_differential = -8,         # Packers are down 8
+
+    home_opening_kickoff = 0, # the Bucs received the opening kickoff
+    posteam_timeouts_remaining = 3,
+    defteam_timeouts_remaining = 3
+  )
+
+probs <- nfl4th::add_4th_probs(play) # specify bootstrap = TRUE for bootstrap
+
+probs |> 
+  select(
+    ydstogo, yardline_100, go_boost, first_down_prob, wp_fail, wp_succeed, go_wp, 
+    fg_make_prob, miss_fg_wp, make_fg_wp, fg_wp, punt_wp
+  )
+```
+
+```{r}
+#| include: false
+
+go_boost <- probs$go_boost
+first_down_prob <- probs$first_down_prob * 100
+wp_succeed <- probs$wp_succeed * 100
+make_fg_wp <- probs$make_fg_wp * 100
+```
+
+The output variables returned by `nfl4th::add_4th_probs()` are described in @tbl-nfl4thVariables.
+
+| Variable          | Definition                                                                           |
+|:------------------|:-------------------------------------------------------------------------------------|
+| `go_boost`        | Gain (or loss) in win prob associated with choosing to go for it (percentage points) |
+| `first_down_prob` | Probability of earning a first down if going for it on 4th down                      |
+| `wp_fail`         | Win probability in the event of a failed 4th down attempt                            |
+| `wp_succeed`      | Win probability in the event of a successful 4th down attempt                        |
+| `go_wp`           | Average win probability when going for it on 4th down                                |
+| `fg_make_prob`    | Probability of making field goal                                                     |
+| `miss_fg_wp`      | Win probability in the event of a missed field goal                                  |
+| `make_fg_wp`      | Win probability in the event of a made field goal                                    |
+| `fg_wp`           | Average win probability when attempting field goal                                   |
+| `punt_wp`         | Average win probability when punting                                                 |
+
+: Variables Returned by `nfl4th::add_4th_probs()`. {#tbl-nfl4thVariables}
+
+The output indicates that the Packers had a `{r} petersenlab::apa(make_fg_wp, decimals = 2)`% chance of winning after making the field goal.
+By contrast, had they gone for it (instead of kicking a field goal), the Packers would have had a `{r} petersenlab::apa(first_down_prob, decimals = 2)`% of converting on 4th down, would have received a `{r} petersenlab::apa(go_boost, decimals = 2)`% increase in win probability by going for it, and would have had a `{r} petersenlab::apa(wp_succeed, decimals = 2)`% chance of winning had they successfully converted on 4th down.
+Thus, the data suggest that the Packers made a mistake by kicking a field goal and should have gone for it on 4th and goal from the 8 yard line.
 
 In addition to punting on fourth down, [loss aversion bias](#sec-cognitiveBiasesLossAversion) may lead coaches to make more conservative play-calling, in general, such as running the ball when passing would tend to be more advantageous.
 
