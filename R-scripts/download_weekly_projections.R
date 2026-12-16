@@ -3,7 +3,7 @@
 # Specify Season and Week Number ----
 
 season <- 2026
-weekNumber <- 14
+weekNumber <- 15
 
 # Processing ----
 season <- as.character(season)
