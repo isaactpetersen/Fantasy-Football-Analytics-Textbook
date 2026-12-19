@@ -217,7 +217,7 @@ nfl_players |>
 
 #### Processing {#sec-processingPlayers}
 
-Let's do some data cleanup:
+Let's do some data cleanup, including dropping players with missing player IDs:
 
 ```{r}
 # Convert missing values to NA
@@ -374,7 +374,7 @@ nfl_playerIDs |>
   head()
 ```
 
-Let's do some data processing to help with merging the dataset with other datasets:
+Let's do some data processing to clean up player names to a standardized format using the `nflreadr::clean_player_names()` function, to help with merging the dataset with other datasets:
 
 ```{r}
 nfl_playerIDs$name[which(
@@ -493,7 +493,7 @@ nfl_rosters |>
 
 #### Processing {#sec-processingRosters}
 
-Let's do some data cleanup:
+Let's do some data cleanup, including dropping players with missing player IDs and addressing duplicate instances:
 
 ```{r}
 # Drop players with missing values for gsis_id
@@ -855,7 +855,7 @@ nfl_combine <- nfl_combine_raw |>
   arrange(season, player_name)
 ```
 
-Let's do some data processing to help with merging the dataset with other datasets:
+Let's do some data processing to clean up player names to a standardized format using the `nflreadr::clean_player_names()` function, to help with merging the dataset with other datasets:
 
 ```{r}
 nfl_combine <- nfl_combine |>
@@ -922,7 +922,7 @@ nfl_combine |>
   head()
 ```
 
-Let's do some additional data processing:
+Let's do some additional data processing to address duplicates and calculate player height:
 
 ```{r}
 # Drop Stanford Samuels Jr.
@@ -1046,7 +1046,7 @@ nfl_draftPicks |>
 
 #### Processing {#sec-processingDraftPicks}
 
-Let's do some data cleanup:
+Let's do some data cleanup to drop players with missing player IDs:
 
 ```{r}
 # Convert missing values to NA
@@ -1218,7 +1218,7 @@ nfl_depthCharts |>
 
 #### Processing {#sec-processingDepthCharts}
 
-Let's do some data cleanup:
+Let's do some data cleanup to drop players with missing player IDs and to address duplicate instances:
 
 ```{r}
 # Drop players with missing values for gsis_id
@@ -1807,7 +1807,7 @@ We can download historical actual player statistics as a function of different t
 #### Week-by-Week Statistics {#sec-downloadActualWeeklyStats}
 
 We can download historical week-by-week actual player statistics using the `nflreadr::load_player_stats()` function from the `nflreadr` package [@R-nflreadr].
-Nevertheless, we could also calculate historical actual week-by-week statistics, as in @sec-calculateActualWeeklyStats
+Nevertheless, we could also calculate historical actual week-by-week statistics, as in @sec-calculateActualWeeklyStats.
 @HoPlayerStatsWeekly provide a Data Dictionary for week-by-week statistics at the following link: <https://nflverse.github.io/dictionary/#player_stats_week>.
 @HoPlayerStatsDefense provide a Data Dictionary for statistics for defensive players at the following link: <https://nflreadr.nflverse.com/articles/dictionary_player_stats_def.html>.
 You can also access the data dictionary via `R` using the following syntax:
@@ -2011,9 +2011,6 @@ nfl_injuries_raw <- progressr::with_progress(
   nflreadr::load_injuries(seasons = TRUE)
 )
 ```
-
-Note: "Our data source died after the 2024 season.
-At the moment, there is no 2025 data and there is no ETA yet as to when we will be able to make injury data available again." (<https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html#injury-data>).
 
 ```{r}
 #| eval: false
@@ -2492,9 +2489,11 @@ load(file = "./data/nfl_advancedStatsPFR_weekly_raw.RData")
 
 #### Processing {#sec-processingAdvancedStatsPFR}
 
-```{r}
-# Clean up player name for merging; name variables based on which data object they're from
+Let's do some data processing.
+We clean up player names to a standardized format using the `nflreadr::clean_player_names()` function, to help with merging the dataset with other datasets.
+In addition, we name variables based on which data object they are from (i.e., passing, rushing, receiving, or defense).
 
+```{r}
 ## Seasonal Data
 nfl_advancedStatsPFR_pass_seasonal <- nfl_advancedStatsPFR_pass_seasonal_raw |>
   mutate(
@@ -2610,6 +2609,7 @@ nfl_advancedStatsPFR_weekly <- nfl_advancedStatsPFR_weekly_list |>
 #    full_join,
 #    by = c("pfr_player_id","merge_name","season","week"))
 
+# Determine player name, age, position, and games using the first non-missing value across objects
 nfl_advancedStatsPFR_seasonalByTeam <- nfl_advancedStatsPFR_seasonalByTeam |>
   mutate(
     pfr_player_name = coalesce(
@@ -2653,6 +2653,7 @@ nfl_advancedStatsPFR_seasonalByTeam <- nfl_advancedStatsPFR_seasonalByTeam |>
     )
   )
 
+# Determine player name, season, week, team, game ID, game type, and opponent using the first non-missing value across objects
 nfl_advancedStatsPFR_weekly <- nfl_advancedStatsPFR_weekly |>
   mutate(
     pfr_player_name = coalesce(
@@ -2737,7 +2738,7 @@ nfl_advancedStatsPFR_seasonalByTeam |>
   head()
 ```
 
-Let's do some additional processing:
+Let's do some additional processing to drop players with missing player IDs:
 
 ```{r}
 # Drop players with missing values for pfr_id
@@ -2884,7 +2885,7 @@ nfl_advancedStatsPFR_weekly |>
   head()
 ```
 
-Let's do some additional processing:
+Let's do some additional processing to drop players with missing player IDs:
 
 ```{r}
 # Drop players with missing values for pfr_id
@@ -3580,7 +3581,7 @@ nfl_expectedFantasyPoints_weekly |>
 
 #### Processing {#sec-processingExpectedFantasyPoints}
 
-Let's do some data cleanup:
+Let's do some data cleanup to drop players with missing player IDs:
 
 ```{r}
 # Drop players with missing values for player_id
@@ -4263,6 +4264,7 @@ load(file = "./data/nfl_actualStats_seasonal.RData")
 #### Career Statistics {#sec-calculateActualCareerStats}
 
 Second, we can compute the players' career statistics using the `nflfastR::calculate_stats()` function from the `nflfastR` package [@R-nflfastR].
+Depending on the variable, aggregation was performed using a sum, weighted mean (weighted by the number of games/attempts/targets), concatenation, or a recomputed percentage.
 
 ```{r}
 # Compute Player Stats by Career
@@ -4934,7 +4936,7 @@ player_game_birthdate_gameday <- player_game_birthdate_gameday |>
   mutate(age = coalesce(age.x, age.y)) |>
   select(-age.x, -age.y)
 
-# Calculate ageCentered and ageCenteredQuadratic
+# Calculate ageCentered and ageCenteredQuadratic (age 20 as reference age) 
 player_game_birthdate_gameday$ageCentered20 <- player_game_birthdate_gameday$age -
   20
 player_game_birthdate_gameday$ageCentered20Quadratic <- player_game_birthdate_gameday$ageCentered20^2
@@ -4980,7 +4982,7 @@ years_of_experience <- distinct_seasons |>
   dplyr::arrange(player_id, -season) |>
   dplyr::group_by(player_id) |>
   dplyr::mutate(
-    years_of_experience = first(total_years_of_experience) - (row_number() - 1)
+    years_of_experience = max(total_years_of_experience, na.rm = TRUE) - (row_number() - 1) # i.e., first/rookie season is set to 0 years of experience
   ) |>
   dplyr::ungroup()
 
@@ -5069,7 +5071,7 @@ player_stats_seasonal <- player_stats_seasonal |>
   mutate(age = coalesce(age.x, age.y)) |>
   select(-age.x, -age.y)
 
-# Calculate ageCentered and ageCenteredQuadratic
+# Calculate ageCentered and ageCenteredQuadratic (age 20 as reference age)
 player_stats_seasonal$ageCentered20 <- player_stats_seasonal$age - 20
 player_stats_seasonal$ageCentered20Quadratic <- player_stats_seasonal$ageCentered20^2
 
