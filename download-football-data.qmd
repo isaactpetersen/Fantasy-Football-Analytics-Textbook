@@ -47,6 +47,7 @@ load(file = "./data/nfl_teams_raw.RData")
 load(file = "./data/nfl_rosters_raw.RData")
 load(file = "./data/nfl_rosters_weekly_raw.RData")
 load(file = "./data/nfl_schedules_raw.RData")
+load(file = "./data/nfl_officials_raw.RData")
 load(file = "./data/nfl_standings_raw.RData")
 load(file = "./data/nfl_combine_raw.RData")
 load(file = "./data/nfl_draftPicks_raw.RData")
@@ -91,6 +92,7 @@ load(file = "./data/nfl_teams.RData")
 load(file = "./data/nfl_rosters.RData")
 load(file = "./data/nfl_rosters_weekly.RData")
 load(file = "./data/nfl_schedules.RData")
+load(file = "./data/nfl_officials.RData")
 load(file = "./data/nfl_standings.RData")
 load(file = "./data/nfl_combine.RData")
 load(file = "./data/nfl_draftPicks.RData")
@@ -656,6 +658,81 @@ save(
 #| include: false
 
 load(file = "./data/nfl_schedules.RData")
+```
+
+### Officials {#sec-downloadOfficials}
+
+@HoOfficials provide a Data Dictionary for officials data at the following link: <https://nflverse.github.io/dictionary/#officials>.
+At present, the function for accessing the data dictionary in `R` is not available—however, that may change in the future:
+
+```{r}
+#| eval: false
+
+nflreadr::dictionary_officials
+```
+
+You can download the data using the following syntax:
+
+```{r}
+#| eval: false
+
+nfl_officials_raw <- progressr::with_progress(
+  nflreadr::load_officials()
+)
+```
+
+```{r}
+#| eval: false
+
+save(
+  nfl_officials_raw,
+  file = "./data/nfl_officials_raw.RData"
+)
+```
+
+```{r}
+#| include: false
+
+load(file = "./data/nfl_officials_raw.RData")
+```
+
+The `nfl_officials` object is in `game`–`official` form.
+That is, each row should be uniquely identified by `game_id` and `official_id`.
+Let's rearrange the data accordingly:
+
+```{r}
+nfl_officials <- nfl_officials_raw |>
+  select(game_id, official_id, everything())
+```
+
+Let's check for duplicate `game`–`official` instances:
+
+```{r}
+nfl_officials |>
+  group_by(game_id, official_id) |>
+  filter(n() > 1) |>
+  head()
+```
+
+Here are the variable names:
+
+```{r}
+names(nfl_officials) |> as.data.frame()
+```
+
+```{r}
+#| eval: false
+
+save(
+  nfl_officials,
+  file = "./data/nfl_officials.RData"
+)
+```
+
+```{r}
+#| include: false
+
+load(file = "./data/nfl_officials.RData")
 ```
 
 ### Standings {#sec-standings}
