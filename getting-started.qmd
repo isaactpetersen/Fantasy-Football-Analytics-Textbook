@@ -431,10 +431,10 @@ fantasyPoints_weekly <- expand.grid(
 )
 ```
 
-We can create a vector that is randomly sampled from values using the `base::sample()` function:
+We can create a vector that is randomly sampled from values using the `base::sample()` function (we set a seed for reproducibility to get the same answer each time):
 
 ```{r}
-set.seed(52242)
+set.seed(52242) # for reproducibility
 fantasyPoints_weekly$fantasyPoints <- sample(
   0:35,
   size = nrow(fantasyPoints_weekly),
@@ -522,13 +522,13 @@ Here is how you save a `.csv` file using the `utils::write.csv()` function:
 
 write.csv(
   nfl_players,
-  file = "./data/nfl_players.csv"
-) # relative path
+  file = "./data/nfl_players.csv" # relative path
+)
 
 write.csv(
   nfl_players,
-  file = "C:/Users/myusername/nfl_players.csv"
-) # absolute path
+  file = "C:/Users/myusername/nfl_players.csv" # absolute path
+)
 ```
 
 ## Variable Names {#sec-variableNames}
@@ -545,7 +545,7 @@ names(fantasyPoints)
 
 ## Logical Operators {#sec-logicalOperators}
 
-Logical Operators evaluate one or more elements for a condition, and return `TRUE`, `FALSE`, or if the element was missing, `NA`.
+Logical operators evaluate one or more elements for a condition, and return `TRUE`, `FALSE`, or if the element was missing, `NA`.
 
 ### Is Equal To: `==` {#sec-logicalOperatorEqual}
 
@@ -635,7 +635,7 @@ players$position == "WR" | players$age > 23
 
 ### which() {#sec-logicalOperatorWhich}
 
-The operator, `base::which()`, can be used to obtain the TRUE indices of an object, which is useful for [subsetting](#sec-subset).
+The operator, `base::which()`, can be used to obtain the indices of an object that evaluate as `TRUE`, which is useful for [subsetting](#sec-subset).
 
 ```{r}
 which(players$position == "RB")
@@ -643,14 +643,14 @@ which(players$position == "RB")
 
 ## If...Else Conditions {#sec-ifelse}
 
-We can use the construction, `if()...else if()...else()` if we want to perform conditional operations.
-The typical construction of `if()...else if()...else()` operates such that it first checks if the first `if()` condition is true.
+We can use the construction, `if()...else if()...else` if we want to perform conditional operations.
+The typical construction of `if()...else if()...else` operates such that it first checks if the first `if()` condition is true.
 If the first `if()` condition is true, it performs the operation specified and terminates the process.
 If the first `if()` condition is not true, it checks the `else if()` conditions in order until one of them is true.
 There can be multiple `else if()` conditions.
 For the first true `else if()` condition, it performs the operation specified and terminates the process.
-If none of the `else if()` conditions is true, it performs the operation specified under `else()` and then terminates the process.
-The construction, `if()...else if()...else()` can only be used on one value at a time.
+If none of the `else if()` conditions is true, it performs the operation specified under `else` and then terminates the process.
+The construction, `if()...else if()...else` can only be used on one value at a time.
 
 ```{r}
 player_rank <- 15
@@ -757,7 +757,7 @@ You can subset by using any of the following:
 
 ### One Variable {#sec-subsetOneVariable}
 
-To subset one variable, use the following syntax:
+To subset a data frame to keep one variable, use the following syntax:
 
 ```{r}
 players$name
@@ -993,13 +993,13 @@ length(na.omit(nfl_players$college_name))
 
 ## Create New Variables {#sec-createNewVars}
 
-To create a new variable, use the following syntax:
+To create a new variable (in a data frame that already exists), use the following syntax:
 
 ```{r}
 players$newVar <- NA
 ```
 
-Here is an example of creating a new variable:
+Here is an example of creating a new variable that has incrementing values:
 
 ```{r}
 players$newVar <- 1:nrow(players)
@@ -1523,12 +1523,14 @@ That allows us to make the slight modification of which unit is the input temper
 ```{r}
 convert_temperature <- function(temperature, unit = "F") {
   # specify the arguments and any defaults
-  if (unit == "F") {
+  if (unit == "F" | unit == "Fahrenheit") {
     # if the input temperature(s) in Fahrenheit
     newtemp <- (temperature - 32) / (9 / 5)
-  } else if (unit == "C") {
+  } else if (unit == "C" | unit == "Celsius") {
     # if the input temperature(s) in Celsius
     newtemp <- (temperature * (9 / 5)) + 32
+  } else {
+    stop("`unit` must be either 'F'/'Fahrenheit' or 'C'/'Celsius'.")
   }
 
   return(newtemp) # this is what is returned by the function
@@ -1562,6 +1564,15 @@ convert_temperature(
 convert_temperature(
   temperature = c(0, 10, 20, 30, 40, 50),
   unit = "C"
+)
+```
+
+The function will generate an error if an incorrect temperature unit is specified.
+
+```{r}
+convert_temperature(
+  temperature = c(0, 10, 20, 30, 40, 50),
+  unit = "D"
 )
 ```
 
