@@ -28,6 +28,8 @@ library("broom")
 library("rockchalk")
 library("effectsize")
 library("yhat")
+library("lmtest")
+library("sandwich")
 library("tidymodels")
 library("tidyverse")
 library("knitr")
@@ -49,6 +51,12 @@ load(file = "./data/player_stats_seasonal.RData")
 ```
 
 We created the `player_stats_weekly.RData` and `player_stats_seasonal.RData` objects in @sec-calculatePlayerAge.
+
+### Specify Options {#sec-multipleRegressionSpecifyOptions}
+
+```{r}
+options(scipen = 999) # prevent scientific notation
+```
 
 ## Overview of Multiple Regression {#sec-multipleRegressionOverview}
 
@@ -1079,7 +1087,7 @@ car::qqPlot(
 
 If the residuals are normally distributed, they will stay close to the diagonal reference line of the QQ and PP plots.
 
-If the residuals are not normally distributed (i.e., they do not stay close to the diagonal reference line of the QQ and PP plots), it may be necessary to transform the [outcome variable](#sec-correlationalStudy) to be more normally distributed or to use a generalized linear model (GLM) that more closely matches the distribution of the [outcome variable](#sec-correlationalStudy) (e.g., Poisson, binomial, gamma).
+If the residuals are not normally distributed (i.e., they do not stay close to the diagonal reference line of the QQ and PP plots), it may be necessary to transform the [outcome variable](#sec-correlationalStudy) to be more normally distributed, or to use a generalized linear model (GLM) that more closely matches the distribution of the [outcome variable](#sec-correlationalStudy) (e.g., Poisson, binomial, gamma), or to estimate robust standard errors.
 
 ## How Much Variance the Model Explains {#sec-multipleRegressionExplainedVariance}
 
@@ -1738,7 +1746,7 @@ ggplot2::ggplot(
 :::
 
 There are some suggestions of potential nonlinearity, such as an inverted-U-shaped association between height and fantasy points, suggesting that there may an optimal range for height among Wide Receivers—being too short or too tall could be a disadvantage.
-In addition, target share shows a weakening association as target share increases.
+In addition, target share shows a weakening association with fantasy points as target share increases, suggesting that target share helps to a point, but if a team relies too heavily on a receiver (in terms of target share), there are diminishing—and potentially detrimental—returns.
 Thus, after evaluating the linear association between the [predictors](#sec-correlationalStudy) and [outcome](#sec-correlationalStudy), we will also examine the possibility for curvilinear associations.
 
 ### Estimate Multiple Regression Model {#sec-multipleRegressionFantasyPointsWRsModel}
@@ -1941,6 +1949,8 @@ commonalityAnalysis <- yhat::commonalityCoefficients(
 commonalityAnalysis
 ```
 
+The commonality analysis indicates that the vast majority of the explained variance in wide receivers' fantasy points in the regression model is explained by target share.
+
 ### Dominance Analysis {#sec-multipleRegressionDominanceAnalysis}
 
 A [standardized regression coefficient](#sec-multipleRegressionComponentsStandardizedCoefficient) ($\beta$) may not be the most be the best way of evaluating the importance of a [predictor variable](#sec-correlationalStudy).
@@ -1962,6 +1972,8 @@ We can also conduct a dominance analysis using the `yhat::dominance()` function 
 ```{r}
 yhat::dominance(apsOut)
 ```
+
+The dominance analysis indicates that target share is the most important [predictor](#sec-correlationalStudy) of wide receivers' fantasy points in the regression model.
 
 ### Visualizing Regression Results {#sec-multipleRegressionVisualizingResults}
 
@@ -2483,7 +2495,7 @@ To determine if residuals are correlated given the nested structure of the data,
 To do this, we can estimate the intraclass correlation coefficient (ICC) from a [mixed model](#sec-mixedModels) using the `performance` package [@Ludecke2021_packages; @R-performance].
 
 ```{r}
-mixedModel <- lmer(
+mixedModel <- lme4::lmer(
   fantasyPoints_transformed ~ 1 + (1 | player_id),
   data = player_stats_seasonal
 )
@@ -2519,6 +2531,19 @@ car::qqPlot(
 
 petersenlab::ppPlot(
   linearRegressionModel_outcomeTransformed
+)
+```
+
+The QQ-plot and PP-plot are consistent with a leptokurtic (heavy-tailed) distribution of the residuals, as shown in @sec-assumptionsRegressionEvaluatingNormallyDistributedResiduals.
+Thus, estimation of robust standard errors could be important, such as using the `lmtest` [@R-lmtest; @Zeileis2002_packages] and `sandwich` [@R-sandwich; @Zeileis2004_packages; @Zeileis2006_packages; @Zeileis2020_packages] packages.
+
+```{r}
+lmtest::coeftest(
+  linearRegressionModel_outcomeTransformed,
+  vcov. = sandwich::vcovHC(
+    linearRegressionModel_outcomeTransformed,
+    type = "HC3"
+  )
 )
 ```
 
