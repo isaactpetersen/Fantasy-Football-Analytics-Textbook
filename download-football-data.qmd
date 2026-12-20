@@ -3236,19 +3236,18 @@ nfl_rankings_weekly_raw <- progressr::with_progress(
 nfl_rankings_raw <- nflreadr::load_ff_rankings(type = "all")
 ```
 
+```{r}
+#| label: free-up-memory1-download
+#| include: false
+
+gc()
+```
+
 <!--
 [Troubleshooting]:
 Should be addressed when the following bugfix in nflreadr is propagated to CRAN:
 https://github.com/nflverse/nflreadr/issues/324
 -->
-
-```{r}
-#| echo: false
-#| warning: true
-#| error: true
-
-test <- nflreadr::load_ff_rankings(type = "all") # remove this line of code (and code chunk) when error is resolved
-```
 
 ```{r}
 dim(nfl_rankings_raw)
@@ -3265,6 +3264,13 @@ if(!exists("nfl_rankings_raw") || nrow(nfl_rankings_raw) == 0){
   message("Primary load failed; falling back to OSF version...")
   petersenlab::robust_load("https://osf.io/download/yvs3z/")
 }
+```
+
+```{r}
+#| label: free-up-memory2-download
+#| include: false
+
+gc()
 ```
 
 ```{r}
@@ -3433,6 +3439,16 @@ save(
 ```{r}
 #| include: false
 
+# garbage collection
+rm(nfl_rankings_raw)
+rm(nfl_rankings_draft_raw)
+rm(nfl_rankings_weekly_raw)
+gc()
+```
+
+```{r}
+#| include: false
+
 load(file = "./data/nfl_rankings.RData")
 load(file = "./data/nfl_rankings_draft.RData")
 load(file = "./data/nfl_rankings_weekly.RData")
@@ -3480,7 +3496,7 @@ nfl_expectedFantasyPoints_rush_raw <- progressr::with_progress(
 ```
 
 ```{r}
-#| label: free-up-memory1-download
+#| label: free-up-memory3-download
 #| include: false
 
 gc()
@@ -3498,7 +3514,7 @@ nfl_expectedFantasyPoints_pass_raw <- nflreadr::load_ff_opportunity(
 ```
 
 ```{r}
-#| label: free-up-memory2-download
+#| label: free-up-memory4-download
 #| include: false
 
 gc()
