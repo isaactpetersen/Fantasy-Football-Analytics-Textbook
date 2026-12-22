@@ -848,6 +848,7 @@ plotly::ggplotly(
 
 #### Null Model {#sec-fantasyPointsByAgeExperienceModelsRegressionNull}
 
+In multiple regression, we can estimate a null model—i.e., a model with just an intercept term and no predictors.
 We can estimate model fit using the `MuMIn` package [@R-MuMIn]:
 
 ```{r}
@@ -903,6 +904,8 @@ ggplot2::ggplot(
 
 #### Linear Model {#sec-fantasyPointsByAgeExperienceModelsRegressionLinear}
 
+We can also estimate a linear model—a model that allows fantasy points to change in a linear fashion as a function of age.
+
 ```{r}
 pointsPerSeason_linearRegression <- lm(
   fantasyPoints ~ positionFactor + ageCentered20 + positionFactor:ageCentered20,
@@ -957,6 +960,8 @@ ggplot2::ggplot(
 ```
 
 #### Quadratic Model {#sec-fantasyPointsByAgeExperienceModelsRegressionQuadratic}
+
+We can also estimate a quadratic model—a model that allows fantasy points to change in a curvilinear fashion as a function of age.
 
 ```{r}
 pointsPerSeason_quadraticRegression <- lm(
@@ -1062,11 +1067,13 @@ logLik(pointsPerSeason_quadraticRegression)
 
 ### Mixed Models {#sec-fantasyPointsByAgeExperienceModels}
 
-By accounting for which player each observation comes from using mixed models, we can examine the association between age and fantasy points in a more meaningful way, without violating the [assumption in multiple regression](#sec-assumptionsRegression) that the observations are independent (i.e., that the residuals are uncorrelated).
+The mulitple regression models above assume that each observation is independent (i.e., that the residuals are uncorrelated), which is not the case because of the longitudinal nature of the data.
+Using mixed models, we can account for which player each observation comes from, thus allowing us to examine the association between age and fantasy points in a more meaningful way, without violating the [assumption in multiple regression](#sec-assumptionsRegression) that the observations are independent.
 
 #### Random Intercepts Model {#sec-fantasyPointsByAgeExperienceModelsIntercepts}
 
-We estimate the multilevel models using the `lmerTest::lmer()` function of the `lmerTest` package [@R-lmerTest], which is an extension of the `lme4` package [@R-lme4; @Bates2015_packages]:
+We estimate the multilevel models using the `lmerTest::lmer()` function of the `lmerTest` package [@R-lmerTest], which is an extension of the `lme4` package [@R-lme4; @Bates2015_packages].
+Below, we estimate a random intercepts model that allows each player to have a differing starting point (intercept) of fantasy point across time.
 
 ```{r}
 pointsPerSeason_randomIntercepts <- lmerTest::lmer(
@@ -1195,6 +1202,7 @@ plotly::ggplotly(
 
 #### Random Intercepts Model with Position as Fixed-Effect Predictor {#sec-fantasyPointsByAgeExperienceModelsPosition}
 
+Next, we can add position as a fixed-effect predictor to allow the estimates of fantasy points to differ across positions.
 To obtain standardized regression coefficients, we use the `effectsize::standardize_parameters()` function of the `effectsize` package [@R-effectsize; @BenShachar2020_packages].
 We use the `emmeans::emmeans()` function of the `emmeans` package [@R-emmeans] to determine the model-implied number of points per season by position.
 
@@ -1324,6 +1332,8 @@ plotly::ggplotly(
 
 ###### Random Intercepts, Fixed Linear Slopes {#sec-fantasyPointsByAgeExperienceModelsAgeLinearFixed}
 
+Next, we can add fixed linear slopes to allow the estimates of players' change in fantasy points to be linear (and with the same slope).
+
 ```{r}
 pointsPerSeason_positionAgeFixedLinearSlopes <- lmerTest::lmer(
   fantasyPoints ~ positionFactor + ageCentered20 + (1 | player_idFactor),
@@ -1445,6 +1455,8 @@ plotly::ggplotly(
 ```
 
 ###### Random Intercepts, Random Linear Slopes {#sec-fantasyPointsByAgeExperienceModelsAgeLinearRandom}
+
+Next, we can add random linear slopes to allow each player to differ in their shape of linear change over time.
 
 ```{r}
 pointsPerSeason_positionAgeRandomLinearSlopes <- lmerTest::lmer(
@@ -1581,6 +1593,8 @@ plotly::ggplotly(
 ##### Quadratic Models {#sec-fantasyPointsByAgeExperienceModelsAgeQuadratic}
 
 ###### Random Intercepts, Random Linear Slopes, Fixed Quadratic Slopes {#sec-fantasyPointsByAgeExperienceModelsAgeQuadraticFixed}
+
+Next, we can add fixed quadratic slopes to allow players to have curvature in their change over time.
 
 ```{r}
 pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopes <- lmerTest::lmer(
@@ -1730,6 +1744,8 @@ plotly::ggplotly(
 
 ###### Random Intercepts, Random Linear Slopes, Random Quadratic Slopes {#sec-fantasyPointsByAgeExperienceModelsAgeQuadraticRandom}
 
+Next, we can add random quadratic slopes to allow each player to differ in their curvature over time.
+
 ```{r}
 pointsPerSeason_positionAgeRandomLinearRandomQuadraticSlopes <- lmerTest::lmer(
   fantasyPoints ~ positionFactor +
@@ -1743,6 +1759,8 @@ pointsPerSeason_positionAgeRandomLinearRandomQuadraticSlopes <- lmerTest::lmer(
 ```
 
 ###### Random Intercepts, Random Linear Slopes, Fixed Quadratic Slopes in Interaction With Position {#sec-fantasyPointsByAgeExperienceModelsAgeQuadraticFixedInteraction}
+
+Next, we can allow linear and quadratic slopes to differ by position.
 
 ```{r}
 pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteraction <- lmerTest::lmer(
@@ -1897,6 +1915,8 @@ plotly::ggplotly(
 
 ###### Adding Fixed-Effect Predictor of Experience {#sec-fantasyPointsByAgeExperienceModelsAgeQuadraticFixedInteractionExperience}
 
+Next, we can add a fixed-effect predictor of experience—which is correlated with but distinguishable (to an extent) from age.
+
 ```{r}
 pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteractionExperience <- lmerTest::lmer(
   fantasyPoints ~ positionFactor +
@@ -2017,6 +2037,8 @@ anova(
 )
 ```
 
+According to the likelihood ratio test, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+
 ###### Akaike Information Criterion (AIC) {#sec-fantasyPointsByAgeExperienceModelsAgeCompareAIC}
 
 ```{r}
@@ -2033,6 +2055,8 @@ AIC(
 
 bbmle::AICtab(lmAndMixedModels)
 ```
+
+According to AIC, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
 
 ###### Corrected Akaike Information Criterion (AICc) {#sec-fantasyPointsByAgeExperienceModelsAgeCompareAICc}
 
@@ -2063,6 +2087,8 @@ MuMIn::AICc(
 )
 ```
 
+According to AICc, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+
 ###### Bayesian Information Criterion (BIC) {#sec-fantasyPointsByAgeExperienceModelsAgeCompareBIC}
 
 ```{r}
@@ -2090,6 +2116,8 @@ AICcmodavg::bictab(mixedModels2)
 bbmle::BICtab(mixedModels2)
 ```
 
+According to BIC, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+
 ###### $R^2$ {#sec-fantasyPointsByAgeExperienceModelsAgeCompareRsquared}
 
 ```{r}
@@ -2105,6 +2133,8 @@ performance::r2(
 )
 ```
 
+According to $R^2$, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+
 ###### Deviance {#sec-fantasyPointsByAgeExperienceModelsAgeCompareDeviance}
 
 ```{r}
@@ -2118,6 +2148,8 @@ deviance(pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopes)
 deviance(pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteraction)
 ```
 
+According to deviance, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+
 ###### Log Likelihood {#sec-fantasyPointsByAgeExperienceModelsAgeCompareLogLik}
 
 ```{r}
@@ -2130,6 +2162,9 @@ logLik(pointsPerSeason_positionAgeRandomLinearSlopes)
 logLik(pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopes)
 logLik(pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteraction)
 ```
+
+According to log likelihood, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
+In sum, across many different model fit criteria, the best fitting functional form of change was the model with random intercepts, random linear slopes, and fixed quadratic slopes (in interaction with position).
 
 #### Multicollinearity {#sec-mixedModelsMulticollinearity}
 
