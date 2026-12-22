@@ -385,6 +385,30 @@ The Bayesian longitudinal mixed models were estimated in @sec-fantasyPointsByAge
 
 ### Prepare New Data Object {#sec-timeSeriesBayesianNewData}
 
+Create a `newdata` object for generating the plots of model-implied fantasy points by age and position:
+
+```{r}
+#| include: false
+#| eval: false
+
+# The following code is used for creating overlay with population estimates, but brms doesn't currently support extracting population-level estimates without including levels of random effect (i.e., player_idFactor), so we don't run this code
+
+pointsPerSeason_positionAge_newData <- expand.grid(
+  positionFactor = factor(c("FB", "QB", "RB", "TE", "WR")), #,"K"
+  age = seq(from = 20, to = 40, length.out = 10000)
+)
+
+pointsPerSeason_positionAge_newData$ageCentered20 <- pointsPerSeason_positionAge_newData$age -
+  20
+pointsPerSeason_positionAge_newData$ageCentered20Quadratic <- pointsPerSeason_positionAge_newData$ageCentered20^2
+pointsPerSeason_positionAge_newData$years_of_experience <- floor(
+  pointsPerSeason_positionAge_newData$age - 22
+) # assuming that most players start at age 22 (i.e., rookie year) and thus have 1 year of experience at age 23
+pointsPerSeason_positionAge_newData$years_of_experience[which(
+  pointsPerSeason_positionAge_newData$years_of_experience < 0
+)] <- 0
+```
+
 ```{r}
 player_stats_seasonal_offense_subset <- player_stats_seasonal |>
   dplyr::filter(
@@ -496,6 +520,46 @@ player_stats_seasonal_offense_subsetCC$fantasyPoints_bayesian <- predict(
   bayesianMixedModelFit,
   newdata = player_stats_seasonal_offense_subsetCC
 )[, "Estimate"]
+```
+
+```{r}
+#| label: generate-model-implied-predictions-fantasy-points-by-position-age-bayesian4
+#| include: false
+#| eval: false
+
+# The following code is used for creating overlay with population estimates, but brms doesn't currently support extracting population-level estimates without including levels of random effect (i.e., player_idFactor), so we don't run this code
+
+posterior::variables(bayesianMixedModelFit)
+brms::smooths(bayesianMixedModelFit)
+bayesianMixedModelFit$formula
+bayesianMixedModelFit$ranef
+bayesianMixedModelFit$fit
+
+pointsPerSeason_positionAge_newData$player_idFactor <- "00-0000003"
+
+modelPredictions_bayesian_1 <- predict( # brms::predict.brmsfit
+  object = bayesianMixedModelFit,
+  newdata = pointsPerSeason_positionAge_newData,
+  re_formula = NA,
+  #allow.new.levels = TRUE,
+  #exclude = c("s(player_idFactor)","player_idFactor","sd_player_idFactor__Intercept","sds_sageCentered20player_idFactor_1"), # terms must be spelled exactly as they appear in the model summary
+  #newdata.guaranteed = TRUE, # to indicate that player_idFactor is not in the newdata object
+  cores = num_cores
+)
+
+pointsPerSeason_positionAge_newData$player_idFactor <- "00-0000007"
+
+modelPredictions_bayesian_2 <- predict( # brms::predict.brmsfit
+  object = bayesianMixedModelFit,
+  newdata = pointsPerSeason_positionAge_newData,
+  re_formula = NA,
+  #allow.new.levels = TRUE,
+  #exclude = c("s(player_idFactor)","player_idFactor","sd_player_idFactor__Intercept","sds_sageCentered20player_idFactor_1"), # terms must be spelled exactly as they appear in the model summary
+  #newdata.guaranteed = TRUE, # to indicate that player_idFactor is not in the newdata object
+  cores = num_cores
+)
+
+all.equal(modelPredictions_bayesian_1, modelPredictions_bayesian_2) # false
 ```
 
 ### Table of Next Season Predictions {#sec-timeSeriesBayesianNextSeasonPredictions}
