@@ -1991,12 +1991,18 @@ quadraticTermsRegressionModelStandardized_tidy <- broom::tidy(
   quadraticTermsRegressionModelStandardized,
   conf.int = TRUE
 )
+
+quadraticTermsRegressionModel_standardized <- parameters::standardize_parameters(
+  quadraticTermsRegressionModel,
+  method = "refit",
+  ci = 0.95
+)
 ```
 
 ```{r}
 #| label: fig-regressionCoefficients
-#| fig-cap: "Regression Coefficients with 95% Confidence Interval."
-#| fig-alt: "Regression Coefficients with 95% Confidence Interval."
+#| fig-cap: "Unstandardized Regression Coefficients with 95% Confidence Interval."
+#| fig-alt: "Unstandardized Regression Coefficients with 95% Confidence Interval."
 
 ggplot2::ggplot(
   data = quadraticTermsRegressionModel_tidy,
@@ -2005,6 +2011,10 @@ ggplot2::ggplot(
     y = estimate
   )
 ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
   geom_point() +
   geom_errorbar(
     aes(
@@ -2015,9 +2025,9 @@ ggplot2::ggplot(
   ) +
   coord_flip() + # flip axes for readability
   labs(
-    title = "Regression Coefficients with 95% CI",
+    title = "Unstandardized Regression Coefficients with 95% CI",
     x = "Predictor",
-    y = "Coefficient Estimate"
+    y = "Unstandardized Coefficient Estimate"
   ) +
   theme_minimal()
 ```
@@ -2027,18 +2037,22 @@ ggplot2::ggplot(
 #| fig-cap: "Standardized Regression Coefficients with 95% Confidence Interval."
 #| fig-alt: "Standardized Regression Coefficients with 95% Confidence Interval."
 
-ggplot2::ggplot(
-  data = quadraticTermsRegressionModelStandardized_tidy,
+ggplot(
+  quadraticTermsRegressionModel_standardized,
   aes(
-    x = term,
-    y = estimate
+    x = Parameter,
+    y = Std_Coefficient
   )
 ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
   geom_point() +
   geom_errorbar(
     aes(
-      ymin = conf.low,
-      ymax = conf.high
+      ymin = CI_low,
+      ymax = CI_high
     ),
     width = 0.2
   ) +
@@ -2049,6 +2063,34 @@ ggplot2::ggplot(
     y = "Standardized Coefficient Estimate"
   ) +
   theme_minimal()
+
+# Or, equivalently:
+#ggplot2::ggplot(
+#  data = quadraticTermsRegressionModelStandardized_tidy,
+#  aes(
+#    x = term,
+#    y = estimate
+#  )
+#) +
+#  geom_hline(
+#    yintercept = 0,
+#    linetype = "dashed"
+#  ) +
+#  geom_point() +
+#  geom_errorbar(
+#    aes(
+#      ymin = conf.low,
+#      ymax = conf.high
+#    ),
+#    width = 0.2
+#  ) +
+#  coord_flip() + # flip axes for readability
+#  labs(
+#    title = "Standardized Regression Coefficients with 95% CI",
+#    x = "Predictor",
+#    y = "Standardized Coefficient Estimate"
+#  ) +
+#  theme_minimal()
 ```
 
 #### Model-Implied Association {#sec-multipleRegressionVisualizingModelImpliedAssociation}

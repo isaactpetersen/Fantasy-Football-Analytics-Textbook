@@ -2185,8 +2185,8 @@ To visualize the regression coefficients, we can use the `broom.mixed::tidy()` f
 
 ```{r}
 #| label: fig-individualFantasyPointsRandomLinearFixedQuadraticSlopesInteractionCoefficients
-#| fig-cap: "Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position. Overlaid with the Model-Implied Trajectory by Position."
-#| fig-alt: "Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position. Overlaid with the Model-Implied Trajectory by Position."
+#| fig-cap: "Unstandardized Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position."
+#| fig-alt: "Unstandardized Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position."
 #| code-fold: true
 
 pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteractionExperience_tidy <- broom.mixed::tidy(
@@ -2202,6 +2202,10 @@ ggplot(
     y = estimate
   )
 ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
   geom_point() +
   geom_errorbar(
     aes(
@@ -2212,9 +2216,51 @@ ggplot(
   ) +
   coord_flip() + # flip axes for readability
   labs(
-    title = "Regression Coefficients with 95% CI",
-    y = "Coefficient Estimate",
-    x = ""
+    title = "Unstandardized Regression Coefficients with 95% CI",
+    x = "Predictor",
+    y = "Unstandardized Coefficient Estimate"
+  ) +
+  theme_minimal()
+```
+
+We can obtain standardized regression coefficients for plotting using the `parameters::standardize_parameters()` function of the `parameters` package [@R-parameters], as in @fig-individualFantasyPointsRandomLinearFixedQuadraticSlopesInteractionStandardizedCoefficients.
+
+```{r}
+#| label: fig-individualFantasyPointsRandomLinearFixedQuadraticSlopesInteractionStandardizedCoefficients
+#| fig-cap: "Standardized Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position."
+#| fig-alt: "Standardized Regression Coefficients with 95% Confidence Interval from a Mixed Model With Random Intercepts, Random Linear Slopes, and Fixed Quadratic Slopes in Interaction With Position."
+#| code-fold: true
+
+pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteractionExperience_standardized <- parameters::standardize_parameters(
+  pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteractionExperience,
+  method = "refit",
+  ci = 0.95
+)
+
+ggplot(
+  pointsPerSeason_positionAgeRandomLinearFixedQuadraticSlopesInteractionExperience_standardized,
+  aes(
+    x = Parameter,
+    y = Std_Coefficient
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_point() +
+  geom_errorbar(
+    aes(
+      ymin = CI_low,
+      ymax = CI_high
+    ),
+    width = 0.2
+  ) +
+  coord_flip() + # flip axes for readability
+  labs(
+    title = "Standardized Regression Coefficients with 95% CI",
+    x = "Predictor",
+    y = "Standardized Coefficient Estimate"
   ) +
   theme_minimal()
 ```
